@@ -102,7 +102,7 @@ function App() {
         end: () => window.innerHeight,
         scrub: true,
         invalidateOnRefresh: true,
-        pin: ".pinned", 
+        pin: "#introduction", 
         snap: {
           snapTo: 1,
           directional: false,
@@ -139,115 +139,21 @@ function App() {
       visibility: 'visible',
     }, 0);
 
-    const navItems = [
-      ["introduction-link", "Who am I?", 0.35],
-      ["research-link", "Research", 0.50],
-      ["talks-papers-link", "Talks & Papers", 0.65],
-      ["projects-link", "Projects", 0.80],
-      ["academic-journey-link", "Academic Journey", 0.95],
-      ["certifications-link", "Certifications", 1.10],
-    ];
+    gsap.utils.toArray(".scramble").forEach((link, i) => {
+      const originalText = link.textContent.trim();
 
-    navItems.forEach(([id, text, position]) => {
-      const link = document.getElementById(id);
-      const primary = link.querySelector(".primary");
-      const secondary = link.querySelector(".secondary");
-
-      // Reveal the anchor independently of its text.
       tl2.to(link, {
-        opacity: 1,
-        visibility: "visible",
-        duration: 0.25,
-        ease: "none",
-      }, position);
-
-      // Scramble only the primary span.
-      tl2.to(primary, {
         scrambleText: {
-          text,
+          text: originalText,
           revealDelay: 0.1,
           chars: "upperAndLowerCase",
         },
+        opacity: 1,
+        visibility: 'visible',
         duration: 0.25,
-        ease: "none",
-
-        onUpdate: () => {
-          secondary.textContent = primary.textContent;
-        },
-
-        onComplete: () => {
-          primary.textContent = text;
-          secondary.textContent = text;
-        },
-      }, position);
+        ease: 'none',
+      }, 0.35 + i*0.15);
     });
-
-    // tl2.to("#introduction-link", {
-    //   scrambleText: {
-    //     text: "Who am I?",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 0.35)
-    //   .to("#research-link", {
-    //   scrambleText: {
-    //     text: "Research",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 0.5)
-    //   .to("#talks-papers-link", {
-    //   scrambleText: {
-    //     text: "Talks & Papers",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 0.65)
-    //   .to("#projects-link", {
-    //   scrambleText: {
-    //     text: "Projects",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 0.8)
-    //   .to("#academic-journey-link", {
-    //   scrambleText: {
-    //     text: "Academic Journey",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 0.95)
-    //   .to("#certifications-link", {
-    //   scrambleText: {
-    //     text: "Certifications",
-    //     revealDelay: 0.1,
-    //     chars: "upperAndLowerCase",
-    //   },
-    //   opacity: 1,
-    //   visibility: 'visible',
-    //   duration: 0.25,
-    //   ease: 'none',
-    // }, 1.1);
 
     tl2.from(footerRef.current, {
       yPercent: 25,
@@ -418,7 +324,9 @@ function App() {
     
 
     // NAVBAR ANIMATION - IMPROVED VERSION
-    const sections = gsap.utils.toArray('.section:not(#introduction)');
+    const heroST = tl.scrollTrigger;
+
+    const sections = gsap.utils.toArray('.section');
     const clamp01 = gsap.utils.clamp(0, 1);
     let navigating = false;
 
@@ -431,17 +339,54 @@ function App() {
       return Number.isNaN(v) ? 100 : v;
     };
 
+    const introEl = document.getElementById('introduction');
+
+    const makeIntroTrigger = (handlers) => {
+      const calc = () => {
+        const r = introEl.getBoundingClientRect();
+        return clamp01((window.innerHeight / 2 - r.top) / r.height);
+      };
+      const st = { progress: calc(), isActive: false, start: 0, end: 1 };
+      let prev = st.progress;
+
+      const tick = () => {
+        const p = calc();
+        st.progress = p;
+        st.isActive = p > 0 && p < 1;
+        if (prev < 1 && p >= 1) handlers.onLeave();
+        else if (prev >= 1 && p < 1) handlers.onEnterBack();
+        if (prev > 0 && p <= 0) handlers.onLeaveBack();
+        handlers.onUpdate(st);
+        prev = p;
+      };
+
+      ScrollTrigger.create({
+        start: 0,
+        end: 'max',
+        invalidateOnRefresh: true,
+        onUpdate: tick,
+        onRefresh: () => {
+          st.progress = calc();
+          prev = st.progress;
+          handlers.onRefresh(st);
+        },
+      });
+      return st;
+    };
+
+    const introPtAtRelease = () => {
+      const r = introEl.getBoundingClientRect();
+      const topAtRelease = r.top + Math.max(0, window.scrollY - heroST.end);
+      return clamp01((window.innerHeight / 2 - topAtRelease) / r.height);
+    };
+
     const items = sections.map((section) => {
+      const isIntro = section.id === 'introduction';
       const link = document.querySelector(`#${section.id}-link`);
       const set = (n, v) => link.style.setProperty(n, v);
       let tween = null, enterTween = null, sawMid = false;
 
-      const st = ScrollTrigger.create({
-        trigger: section,
-        start: 'top center',
-        end: 'bottom center',
-        invalidateOnRefresh: true,
-
+      const handlers = {
         onRefresh: (self) => {
           if (navigating) return;
           set('--progress', `${100 - self.progress * 100}%`);
@@ -474,7 +419,17 @@ function App() {
           tween = gsap.fromTo(link, { '--progress': '0%' },
             { '--progress': '100%', duration: 0.2, delay: wait, ease: 'power2.inOut' });
         },
-      });
+      };
+
+      const st = isIntro
+        ? makeIntroTrigger(handlers)
+        : ScrollTrigger.create({
+            trigger: section,
+            start: 'top center',
+            end: 'bottom center',
+            invalidateOnRefresh: true,
+            ...handlers,
+          });
 
       return { section, link, st };
     });
@@ -484,20 +439,23 @@ function App() {
     });
 
     const goTo = (targetEl) => {
-      if (navigating) return;                               // changed: lenis is already in scope
+      if (navigating) return;
 
-      const t = sections.indexOf(targetEl);                 // -1 for the introduction
-      const y = targetEl.getBoundingClientRect().top + window.scrollY;
+      const isIntro = targetEl.id === 'introduction';
+      const t = sections.indexOf(targetEl);
+      const y = isIntro ? heroST.end : targetEl.getBoundingClientRect().top + window.scrollY;
+      const scrollTarget = isIntro ? y : targetEl;
       const c = items.map((i) => i.st.progress > 0).lastIndexOf(true);   // last section reached
       const cActive = c >= 0 && items[c].st.isActive;
 
-      if (t === c) { lenis.scrollTo(targetEl); return; }    // same section: normal behaviour
+      if (t === c) { lenis.scrollTo(scrollTarget); return; }
 
-      // the progress the target will have at the landing position
-      const pt = t >= 0 ? clamp01((y - items[t].st.start) / (items[t].st.end - items[t].st.start)) : 0;
+      const pt = isIntro
+        ? introPtAtRelease()
+        : clamp01((y - items[t].st.start) / (items[t].st.end - items[t].st.start));
 
       navigating = true;
-      const tlNav = gsap.timeline({                         // changed: renamed from tl
+      const tlNav = gsap.timeline({
         onComplete: () => { navigating = false; ScrollTrigger.update(); syncAll(); },
       });
 
@@ -514,7 +472,6 @@ function App() {
         tlNav.set(items[t].link, { '--progress': '100%', '--reverse': '0%' })
           .to(items[t].link, { '--progress': `${100 - pt * 100}%`, duration: 0.1 * pt, ease: 'none' });
       } else {
-        
         // UP: wipe in to full, then drain
         if (cActive) tlNav.set(items[c].link, { '--progress': '100%', '--reverse': '0%' });   // instant reset
         const top = cActive ? c - 1 : c;
@@ -530,7 +487,7 @@ function App() {
         }
       }
 
-      lenis.scrollTo(targetEl, { duration: Math.max(tlNav.duration(), 0.6), lock: true, force: true });
+      lenis.scrollTo(scrollTarget, { duration: Math.max(tlNav.duration(), 0.6), lock: true, force: true });
     };
 
     const tocLinks = gsap.utils.toArray('.toc a');
@@ -632,7 +589,7 @@ function App() {
           {/* <div className="blank"></div> */}
 
         {/* INTRODUCTION */}
-          <div className="section pinned" id="introduction">
+          <div className="section" id="introduction">
             <p className="tag">01/06</p>
             <h2>Who am I?</h2>
             <p>
@@ -649,7 +606,7 @@ function App() {
           </div>
 
         {/* RESEARCH */}
-          <div className="section pinned" id="research">
+          <div className="section" id="research">
             <p className="tag">02/06</p>
             <h2>Research</h2>
             <div className="project">
@@ -718,13 +675,13 @@ function App() {
           </div>
 
         {/* TALKS & PAPERS */}
-          <div className="section alt pinned" id="talks-papers">
+          <div className="section alt" id="talks-papers">
             <p className="alt-tag">03/06</p>
             <h2>Talks & Papers</h2>
           </div>
 
         {/* PROJECTS */}
-          <div className="section pinned" id="projects">
+          <div className="section" id="projects">
             <p className="tag">04/06</p>
             <h2>Projects</h2>
             <div className="project">
@@ -767,7 +724,7 @@ function App() {
           </div>       
 
           {/* ACADEMIC JOURNEY */}
-          <div className="section alt pinned" id="academic-journey">
+          <div className="section alt" id="academic-journey">
             <p className="alt-tag">05/06</p>
             <h2>Academic Journey</h2>
             <div className="school">
@@ -833,7 +790,7 @@ function App() {
           </div>
 
           {/* CERTIFICATIONS */}
-          <div className="section pinned" id="certifications">
+          <div className="section" id="certifications">
             <p className="tag">06/06</p>
             <h2>Certifications</h2>
             <div className="cert-wrapper">
