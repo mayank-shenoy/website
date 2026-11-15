@@ -1,8 +1,9 @@
+'use client';
 import Lanyard from './component/Lanyard-updated';
-import {FaGithub, FaLinkedin, FaOrcid, FaEnvelope, FaArrowRightLong, FaChevronDown, FaGit, FaGitAlt, FaGithubAlt, FaGoogle } from 'react-icons/fa6';
+import { refractive } from "@hashintel/refractive";
+import {FaGithub, FaLinkedin, FaOrcid, FaEnvelope, FaArrowRightLong } from 'react-icons/fa6';
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
-
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger, SplitText, ScrambleTextPlugin } from 'gsap/all';
@@ -21,6 +22,42 @@ function App() {
   const tocRef = useRef(null);
   const footerRef = useRef(null);
   const mainRef = useRef(null);
+  
+  const cursor = useRef();
+  const mouse = useRef({
+    x: 0,
+    y: 0
+  });
+  const delayedMouse = useRef({
+    x: 0,
+    y: 0
+  });
+
+
+  const manageMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    mouse.current = {x: clientX, y: clientY};
+  };
+
+  const lerp = (x, y, t) => x * (1 - t) + y * t;
+
+  const moveCursor = (x,y) => {
+    gsap.set(cursor.current, {x, y, xPercent: -50, yPercent: -50});
+  };
+
+  const animate = () => {
+    const { x, y } = delayedMouse.current;
+    delayedMouse.current.x = lerp(x, mouse.current.x, 0.1);
+    delayedMouse.current.y = lerp(y, mouse.current.y, 0.1);
+    moveCursor(delayedMouse.current.x, delayedMouse.current.y);
+    window.requestAnimationFrame(animate);
+  };
+
+  useEffect(() => {
+    animate();
+    window.addEventListener("mousemove", manageMouseMove);
+    return () => window.removeEventListener("mousemove", manageMouseMove);
+  }, []);
 
 
   useGSAP(() => {
@@ -511,6 +548,12 @@ function App() {
 
   return (
     <>
+    {/* CURSOR */}
+      <refractive.div className="cursor"  ref={cursor} refraction={{
+        radius: 32,
+        blur: 0,
+        bezelWidth: 32,
+      }} />
     {/* LANYARD */}
       <div className="lanyard-container invisible" ref={lanyardRef}>
         <Lanyard id="lanyard" ref={lanyardRef}
@@ -590,7 +633,6 @@ function App() {
 
         {/* INTRODUCTION */}
           <div className="section" id="introduction">
-            <p className="tag">01/06</p>
             <h2>Who am I?</h2>
             <p>
               I am a computational astrophysicist and graduate student at Imperial College London <img className="static-img" src="../public/imperial.svg" alt="Imperial College London" />, where I'm finishing my 
@@ -607,7 +649,6 @@ function App() {
 
         {/* RESEARCH */}
           <div className="section" id="research">
-            <p className="tag">02/06</p>
             <h2>Research</h2>
             <div className="project">
               <div className="project-info">
@@ -623,6 +664,7 @@ function App() {
                   <span className='scramble'>PIC</span> 
                   <span className='scramble'>Tristan-MPv2</span> 
                   <span className='scramble'>Fortran</span> 
+                  <span className='scramble'>MPI</span>
                   <span className='scramble'>Python</span> 
                   <span className='scramble'>h5py</span> 
                   <span className='scramble'>HPC</span> 
@@ -676,13 +718,11 @@ function App() {
 
         {/* TALKS & PAPERS */}
           <div className="section alt" id="talks-papers">
-            <p className="alt-tag">03/06</p>
             <h2>Talks & Papers</h2>
           </div>
 
         {/* PROJECTS */}
           <div className="section" id="projects">
-            <p className="tag">04/06</p>
             <h2>Projects</h2>
             <div className="project">
               <div className="project-info">
@@ -725,7 +765,6 @@ function App() {
 
           {/* ACADEMIC JOURNEY */}
           <div className="section alt" id="academic-journey">
-            <p className="alt-tag">05/06</p>
             <h2>Academic Journey</h2>
             <div className="school">
               <div className="school-left">
@@ -778,20 +817,10 @@ function App() {
                     C66.7795 310.058 59.4487 400 59.4487 400" stroke-width="5" stroke-linecap="round" stroke="#F7F7F2"/>
                 </svg>
             </div>
-            {/* <div className="svg-clip">
-              <svg viewBox="0 0 63 399" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <clipPath id="clip-path" clipPathUnits="userSpaceOnUse">
-                    <path d="M62.5098 0C62.5098 156 1.42031 124.5 0.509789 194.5C-0.400733 274.59 62.5095 236.5 62.5098 399Z62.5098 0" stroke="#F7F7F2"/>
-                  </clipPath>
-                </defs>
-              </svg>
-            </div> */}
           </div>
 
           {/* CERTIFICATIONS */}
           <div className="section" id="certifications">
-            <p className="tag">06/06</p>
             <h2>Certifications</h2>
             <div className="cert-wrapper">
               <div className="cert">

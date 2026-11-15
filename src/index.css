@@ -29,6 +29,12 @@
     --xanadu: url("../public/xanadu-dark.svg");
 }
 
+html,
+body,
+* {
+  cursor: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
