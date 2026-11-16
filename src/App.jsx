@@ -590,13 +590,12 @@ function App() {
             I am <br /><em>Mayank Shenoy</em>
           </span>
         </h1>
-        {/* <a href="#introduction" className="scroll-icon"><FaChevronDown /></a> */}
       </div>
 
     {/* SIDEBAR */}
       <div className="sidebar" id="sidebar" ref={sidebarRef}>
         <div className="header hidden" ref={headerRef}>
-          <h2><a href="#top">Mayank<br/>Shenoy</a></h2>
+          <h2><a href="#top">Mayank<br />Shenoy</a></h2>
         </div>
         <nav className="toc" ref={tocRef}>
           <div className="cross-hair" />
@@ -629,7 +628,6 @@ function App() {
 
     {/* MAIN CONTENT */}
       <main ref={mainRef} id="main">
-          {/* <div className="blank"></div> */}
 
         {/* INTRODUCTION */}
           <div className="section" id="introduction">

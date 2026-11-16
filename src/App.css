@@ -12,31 +12,6 @@
               0px 0px 12px -8px #00000080;
 }
 
-.cursor-shadow {
-  position: fixed;
-  width: 64px;
-  height: 64px;
-  z-index: 1000;
-  box-shadow: 32px 32px 0px -32px var(--bg-accent-dark), inset 0px 0px 1px 0px #00000050;
-}
-
-.cursor::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  box-shadow: inset 4px 4px 4px -4px rgba(var(--header-text), 0.578), 
-                inset 0 0 4px 0px rgba(255, 255, 255, 0.7),
-                4px 4px 4px -4px #00000050, inset 0px 0px 1px 0px #00000050;
-}
-
-/* .cursor {
-  border: 1px solid var(--gold);
-  backdrop-filter: blur(0.5px) url(#glass);
-} */
-
 .noise {
   position: fixed;
   inset: 0;
@@ -104,8 +79,9 @@
   transform: translateY(-50%);
   color: var(--header-text);
 
-  font-family: 'Oswald', sans-serif;
-  font-size: clamp(1rem, 7.5vw + 0.2em, 6rem);
+  font-family: 'Big Shoulders', sans-serif;
+  /* font-size: clamp(1rem, 7.5vw + 0.2em, 6.5rem); */
+  font-size: 6.5rem;
   line-height: 1em;
   font-weight: 700;
   text-align: left;
@@ -156,11 +132,11 @@
 
 .header h2 {
   color: var(--header-text);
-  font-family: 'Oswald', sans-serif;
+  font-family: 'Big Shoulders', sans-serif;
   /* font-size: clamp(1rem, 2.5vw + 0.1em, 2rem); */
-  font-size: 3rem;
+  font-size: 3.5rem;
   line-height: 1em;
-  font-weight: 400;
+  font-weight: 700;
   font-style: italic;
 
   text-align: left;
@@ -205,7 +181,7 @@
   align-items: flex-end;
   margin-block: auto;
 
-  font-family: 'Geist Mono', monospace;
+  font-family: 'Share Tech Mono', monospace;
   font-size: 0.8rem;
   gap: 0.5rem;
 }
@@ -303,24 +279,7 @@
 	margin: 0;
 	padding: 0;
 
-	font-family: "Geist Mono", monospace;
-	font-size: 0.8rem;
-  line-height: 1em;
-	color: var(--blue);
-}
-
-.section p.tag {
-	position: absolute;
-	top: 1.25rem;
-	right: 0;
-	z-index: 5;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	margin: 0;
-	padding: 0;
-
-	font-family: "Geist Mono", monospace;
+	font-family: "Share Tech Mono", monospace;
 	font-size: 0.8rem;
   line-height: 1em;
 	color: var(--blue);
@@ -330,12 +289,12 @@
   margin: 0;
   padding: 0;
 
-  font-family: 'Oswald', sans-serif;
+  font-family: 'Big Shoulders', sans-serif;
   color: var(--bg-text);
   /* font-size: clamp(1rem, 7.5vw + 0.2em, 6rem); */
-  font-size: 4rem;
+  font-size: 5rem;
   line-height: 1em;
-  font-weight: 400;
+  font-weight: 450;
   text-align: left;
 }
 
@@ -381,7 +340,7 @@
 	white-space: nowrap;
 	padding: 0.25rem 1rem;
 
-  font-family: 'Oswald', sans-serif;
+  font-family: 'Big Shoulders', sans-serif;
 	font-weight: 400;
   font-size: 1.25rem;
 
@@ -450,7 +409,7 @@
   font-size: 1.5rem;
   line-height: 1.5em;
   font-weight: 400;
-  font-family: 'Oswald', sans-serif;
+  font-family: 'Big Shoulders', sans-serif;
   font-family: 'Lora', serif;
 }
 
@@ -520,8 +479,8 @@
   padding: 0.6em 1em 0.6em 1em;
   color: var(--blue);
 
-  font-family: "Geist Mono", monospace;
-  font-size: 0.75em;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 0.8rem;
   line-height: 1em;
   font-weight: 400;
   white-space: nowrap;
@@ -733,7 +692,7 @@
 }
 
 .school .tag2 {
-  font-family: "Geist Mono", monospace;
+  font-family: "Share Tech Mono", monospace;
   font-size: 0.8rem;
   line-height: 1em;
   color: var(--blue);
