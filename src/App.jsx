@@ -1,6 +1,5 @@
 'use client';
 import Lanyard from './component/Lanyard-updated';
-import { refractive } from "@hashintel/refractive";
 import {FaGithub, FaLinkedin, FaOrcid, FaEnvelope, FaArrowRightLong } from 'react-icons/fa6';
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
@@ -490,9 +489,6 @@ function App() {
 
     let currentLink = link1;
     let hoverLink = null;
-    let shownLink = null;
-    let landing = false;
-    let leaveCall = null;
 
     const boxOf = (link, pad = 6) => ({
       x: link.offsetLeft - pad,
@@ -501,47 +497,49 @@ function App() {
       height: link.offsetHeight + pad * 2,
     });
 
-    const reconcile = (instant = false) => {
+    const moveCrosshair = (instant = false) => {
       const target = hoverLink ?? currentLink;
-      if (!instant && target === shownLink) return;       // nothing changed
-      shownLink = target;
-      if (instant) gsap.set(crosshair, boxOf(target));
-      else gsap.to(crosshair, { ...boxOf(target), duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+      if (instant) {
+        gsap.killTweensOf(crosshair, 'x,y,width,height');
+        gsap.set(crosshair, boxOf(target));
+      } else {
+        gsap.to(crosshair, { ...boxOf(target), duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+      }
     };
 
     // scroll input: the current section is the last one whose progress has started
     const syncCurrent = () => {
-      if (navigating || landing) return;                  // a click owns the crosshair until it lands
-      const c = items.map((i) => i.st.progress > 0).lastIndexOf(true);
-      console.log({
-        progress: items.map((i) => i.st.progress),
-        activeIndex: c,
-        currentLink,
-        hoverLink
-      });
-      const next = items[Math.max(c, 0)].link;
-      if (next !== currentLink) { currentLink = next; reconcile(); }
+      if (navigating) return;
+      const active = items.find((i) => i.st.progress > 0 && i.st.progress < 1);
+      if (active && active.link !== currentLink) {
+        currentLink = active.link;
+        moveCrosshair();
+      }
     };
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: syncCurrent, onRefresh: syncCurrent });
 
     // hover input
-    const navLinks = gsap.utils.toArray('.toc > a');
-    const onEnter = (e) => { leaveCall?.kill(); hoverLink = e.currentTarget; reconcile(); };
-    const onLeave = () => {
-      leaveCall?.kill();
-      leaveCall = gsap.delayedCall(0.15, () => { hoverLink = null; 
-        console.log('Before reconcile:', {
-          currentLink,
-          progress: items.map((i) => i.st.progress)
-        });
-        reconcile(); });
+    const clearHover = () => { 
+      hoverLink = null; 
+      moveCrosshair(); 
     };
+    const onEnter = (e) => { 
+      gsap.killTweensOf(clearHover);
+      hoverLink = e.currentTarget; 
+      moveCrosshair(); 
+    };
+    const onLeave = () => {
+      gsap.killTweensOf(clearHover);
+      gsap.delayedCall(0.15, clearHover);
+    };
+    const navLinks = gsap.utils.toArray('.toc > a');
     navLinks.forEach((a) => { a.addEventListener('mouseenter', onEnter); a.addEventListener('mouseleave', onLeave); });
+    gsap.killTweensOf(clearHover);
 
     // geometry changes
-    const onResize = () => reconcile(true);
+    const onResize = () => moveCrosshair(true);
     window.addEventListener('resize', onResize);
-    document.fonts.ready.then(() => { syncCurrent(); reconcile(true); });
+    document.fonts.ready.then(() => { syncCurrent(); moveCrosshair(true); });
 
 
     const goTo = (targetEl) => {
@@ -561,9 +559,7 @@ function App() {
         : clamp01((y - items[t].st.start) / (items[t].st.end - items[t].st.start));
 
       navigating = true;
-      landing = true;
       currentLink = items[t].link;
-      reconcile();
       const tlNav = gsap.timeline({
         onComplete: () => { navigating = false; ScrollTrigger.update(); syncAll(); },
       });
@@ -621,12 +617,6 @@ function App() {
 
   return (
     <>
-    {/* CURSOR */}
-      {/* <refractive.div className="cursor"  ref={cursor} refraction={{
-        radius: 32,
-        blur: 0,
-        bezelWidth: 32,
-      }} /> */}
     {/* LANYARD */}
       <div className="lanyard-container invisible" ref={lanyardRef}>
         <Lanyard id="lanyard" ref={lanyardRef}
