@@ -181,9 +181,9 @@
   align-items: flex-end;
   margin-block: auto;
 
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.8rem;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .toc a {
@@ -197,8 +197,10 @@
   border: none;
   color: var(--header-text);
   transform-origin: right;
-  padding: 0.5rem 0.5rem;
+  padding: 0.25rem 0.5rem;
   overflow: hidden;
+
+  /* transition: color .2s ease; */
 }
 
 .toc a::after {
@@ -219,15 +221,16 @@
 
 
 .toc a:hover {
-  scale: 1.1;
+  color: var(--gold);
 }
 
 .cross-hair {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 0;
+  left: 0;
   width: 100px;
   height: 100px;
+  opacity: 0;
 
   background:
     linear-gradient(var(--gold), var(--gold)) top left,
@@ -239,14 +242,14 @@
     linear-gradient(var(--gold), var(--gold)) bottom right,
     linear-gradient(var(--gold), var(--gold)) bottom right;
   background-size:
-    16px 2px,
-    2px 16px,
-    16px 2px,
-    2px 16px,
-    16px 2px,
-    2px 16px,
-    16px 2px,
-    2px 16px;
+    8px 2px,
+    2px 8px,
+    8px 2px,
+    2px 8px,
+    8px 2px,
+    2px 8px,
+    8px 2px,
+    2px 8px;
 
   background-repeat: no-repeat;
 }
@@ -279,7 +282,7 @@
 	margin: 0;
 	padding: 0;
 
-	font-family: "Share Tech Mono", monospace;
+	font-family: "IBM Plex Mono", monospace;
 	font-size: 0.8rem;
   line-height: 1em;
 	color: var(--blue);
@@ -479,7 +482,7 @@
   padding: 0.6em 1em 0.6em 1em;
   color: var(--blue);
 
-  font-family: "Share Tech Mono", monospace;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 0.8rem;
   line-height: 1em;
   font-weight: 400;
@@ -692,7 +695,7 @@
 }
 
 .school .tag2 {
-  font-family: "Share Tech Mono", monospace;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 0.8rem;
   line-height: 1em;
   color: var(--blue);

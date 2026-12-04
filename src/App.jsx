@@ -41,23 +41,23 @@ function App() {
 
   const lerp = (x, y, t) => x * (1 - t) + y * t;
 
-  const moveCursor = (x,y) => {
-    gsap.set(cursor.current, {x, y, xPercent: -50, yPercent: -50});
-  };
+  // const moveCursor = (x,y) => {
+  //   gsap.set(cursor.current, {x, y, xPercent: -50, yPercent: -50});
+  // };
 
-  const animate = () => {
-    const { x, y } = delayedMouse.current;
-    delayedMouse.current.x = lerp(x, mouse.current.x, 0.1);
-    delayedMouse.current.y = lerp(y, mouse.current.y, 0.1);
-    moveCursor(delayedMouse.current.x, delayedMouse.current.y);
-    window.requestAnimationFrame(animate);
-  };
+  // const animate = () => {
+  //   const { x, y } = delayedMouse.current;
+  //   delayedMouse.current.x = lerp(x, mouse.current.x, 0.1);
+  //   delayedMouse.current.y = lerp(y, mouse.current.y, 0.1);
+  //   moveCursor(delayedMouse.current.x, delayedMouse.current.y);
+  //   window.requestAnimationFrame(animate);
+  // };
 
-  useEffect(() => {
-    animate();
-    window.addEventListener("mousemove", manageMouseMove);
-    return () => window.removeEventListener("mousemove", manageMouseMove);
-  }, []);
+  // useEffect(() => {
+  //   animate();
+  //   window.addEventListener("mousemove", manageMouseMove);
+  //   return () => window.removeEventListener("mousemove", manageMouseMove);
+  // }, []);
 
 
   useGSAP(() => {
@@ -102,7 +102,7 @@ function App() {
       autoSplit: true,
       onSplit(self) {
         const n = self.chars.length;
-        const gap = 0.5 / (n - 2);
+        const gap = 0.4 / (n - 2);
 
         return gsap.from(self.chars, {
           yPercent: 25,
@@ -117,11 +117,11 @@ function App() {
 
     tl_hero.add(() => {
       setReleaseLanyard(true);
-    }, 2.25);
+    }, 2.15);
 
     tl_hero.add(() => {
       lanyard.classList.remove('invisible');
-    }, 2.5);
+    }, 2.25);
 
 
     // HERO TO SIDEBAR ANIMATION
@@ -131,7 +131,10 @@ function App() {
 
     const headerSplit = new SplitText(headerRef.current, {type: 'chars'});
     gsap.set(headerSplit.chars, { yPercent: 25, opacity: 0});
-    gsap.set('.toc > *', { opacity: 0, visibility: 'hidden' });
+    gsap.set('.toc > a', { opacity: 0, visibility: 'hidden' });
+
+    const crosshair = tocRef.current.querySelector('.cross-hair');
+    gsap.set(crosshair, { opacity: 0 });
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -176,7 +179,7 @@ function App() {
       visibility: 'visible',
     }, 0);
 
-    gsap.utils.toArray(".scramble").forEach((link, i) => {
+    gsap.utils.toArray(".toc > a.scramble").forEach((link, i) => {
       const originalText = link.textContent.trim();
 
       tl2.to(link, {
@@ -191,6 +194,13 @@ function App() {
         ease: 'none',
       }, 0.35 + i*0.15);
     });
+
+    tl2.to(crosshair, { 
+      opacity: 1, 
+      duration: 0.25, 
+      ease: 'power2.out' 
+    }, 
+    0.35);
 
     tl2.from(footerRef.current, {
       yPercent: 25,
@@ -437,12 +447,14 @@ function App() {
         onLeave: () => {
           if (navigating) return;
           sawMid = false;
-          tween?.kill(); enterTween?.kill();
+          tween?.kill(); 
+          enterTween?.kill();
           tween = gsap.to(link, { '--reverse': '100%', duration: 0.2, ease: 'power2.inOut', overwrite: 'auto' });
         },
         onEnterBack: () => {
           if (navigating) return;
-          tween?.kill(); enterTween?.kill();
+          tween?.kill(); 
+          enterTween?.kill();
           sawMid = false;
           set('--progress', '0%');
           enterTween = gsap.fromTo(link, { '--reverse': '100%' },
@@ -475,6 +487,63 @@ function App() {
       setVars(link, 100 - st.progress * 100, st.progress === 1 ? 100 : 0);
     });
 
+
+    let currentLink = link1;
+    let hoverLink = null;
+    let shownLink = null;
+    let landing = false;
+    let leaveCall = null;
+
+    const boxOf = (link, pad = 6) => ({
+      x: link.offsetLeft - pad,
+      y: link.offsetTop - pad,
+      width: link.offsetWidth + pad * 2,
+      height: link.offsetHeight + pad * 2,
+    });
+
+    const reconcile = (instant = false) => {
+      const target = hoverLink ?? currentLink;
+      if (!instant && target === shownLink) return;       // nothing changed
+      shownLink = target;
+      if (instant) gsap.set(crosshair, boxOf(target));
+      else gsap.to(crosshair, { ...boxOf(target), duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+    };
+
+    // scroll input: the current section is the last one whose progress has started
+    const syncCurrent = () => {
+      if (navigating || landing) return;                  // a click owns the crosshair until it lands
+      const c = items.map((i) => i.st.progress > 0).lastIndexOf(true);
+      console.log({
+        progress: items.map((i) => i.st.progress),
+        activeIndex: c,
+        currentLink,
+        hoverLink
+      });
+      const next = items[Math.max(c, 0)].link;
+      if (next !== currentLink) { currentLink = next; reconcile(); }
+    };
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: syncCurrent, onRefresh: syncCurrent });
+
+    // hover input
+    const navLinks = gsap.utils.toArray('.toc > a');
+    const onEnter = (e) => { leaveCall?.kill(); hoverLink = e.currentTarget; reconcile(); };
+    const onLeave = () => {
+      leaveCall?.kill();
+      leaveCall = gsap.delayedCall(0.15, () => { hoverLink = null; 
+        console.log('Before reconcile:', {
+          currentLink,
+          progress: items.map((i) => i.st.progress)
+        });
+        reconcile(); });
+    };
+    navLinks.forEach((a) => { a.addEventListener('mouseenter', onEnter); a.addEventListener('mouseleave', onLeave); });
+
+    // geometry changes
+    const onResize = () => reconcile(true);
+    window.addEventListener('resize', onResize);
+    document.fonts.ready.then(() => { syncCurrent(); reconcile(true); });
+
+
     const goTo = (targetEl) => {
       if (navigating) return;
 
@@ -492,6 +561,9 @@ function App() {
         : clamp01((y - items[t].st.start) / (items[t].st.end - items[t].st.start));
 
       navigating = true;
+      landing = true;
+      currentLink = items[t].link;
+      reconcile();
       const tlNav = gsap.timeline({
         onComplete: () => { navigating = false; ScrollTrigger.update(); syncAll(); },
       });
@@ -536,6 +608,7 @@ function App() {
     tocLinks.forEach((a) => a.addEventListener('click', onClick));
 
     return () => {
+      window.removeEventListener('resize', onResize);  
       tocLinks.forEach((a) => a.removeEventListener('click', onClick));
       gsap.ticker.remove(ticker);
       lenis.destroy();
@@ -549,11 +622,11 @@ function App() {
   return (
     <>
     {/* CURSOR */}
-      <refractive.div className="cursor"  ref={cursor} refraction={{
+      {/* <refractive.div className="cursor"  ref={cursor} refraction={{
         radius: 32,
         blur: 0,
         bezelWidth: 32,
-      }} />
+      }} /> */}
     {/* LANYARD */}
       <div className="lanyard-container invisible" ref={lanyardRef}>
         <Lanyard id="lanyard" ref={lanyardRef}
@@ -661,10 +734,9 @@ function App() {
                 <div className="pill">
                   <span className='scramble'>PIC</span> 
                   <span className='scramble'>Tristan-MPv2</span> 
-                  <span className='scramble'>Fortran</span> 
                   <span className='scramble'>MPI</span>
+                  <span className='scramble'>Fortran</span> 
                   <span className='scramble'>Python</span> 
-                  <span className='scramble'>h5py</span> 
                   <span className='scramble'>HPC</span> 
                 </div>
               </div>
@@ -695,7 +767,7 @@ function App() {
                   <span className='scramble'>Athena++</span> 
                   <span className='scramble'>C++</span> 
                   <span className='scramble'>Python</span> 
-                  <span className='scramble'>yt</span> 
+                  <span className='scramble'>PBS</span> 
                   <span className='scramble'>HPC</span> 
                 </div>
               </div>
@@ -812,7 +884,7 @@ function App() {
                     C64.357 115.221 69.7399 143.468 70.2116 202.149
                     C70.3023 213.428 69.9605 227.774 69.3491 243.59
                     C68.0645 243.774 66.7619 243.869 69.3491 243.59
-                    C66.7795 310.058 59.4487 400 59.4487 400" stroke-width="5" stroke-linecap="round" stroke="#F7F7F2"/>
+                    C66.7795 310.058 59.4487 400 59.4487 400" strokeWidth="5" strokeLinecap="round" stroke="#F7F7F2"/>
                 </svg>
             </div>
           </div>

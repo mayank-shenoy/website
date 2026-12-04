@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Lora:ital,wght@0,400..700;1,400..700&family=Share+Tech+Mono&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
 :root {
     --blue: #004d98;
     --red: #a50044;
@@ -29,11 +28,11 @@
     --xanadu: url("../public/xanadu-dark.svg");
 }
 
-html,
+/* html,
 body,
 * {
   cursor: none !important;
-}
+} */
 
 * {
   box-sizing: border-box;
